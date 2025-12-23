@@ -1,0 +1,112 @@
+﻿<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Relecloud – Подорож на Місяць</title>
+  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+  <style>
+    :root {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: #0b1224;
+      color: #e5e7eb;
+    }
+    body { margin: 0; padding: 0 1rem 2rem; }
+    main { max-width: 960px; margin: 0 auto; }
+    header { text-align: center; padding: 2rem 0 1.5rem; }
+    h1 { margin: 0; letter-spacing: 0.03em; }
+    .hero { border-radius: 16px; overflow: hidden; border: 1px solid #1f2937; box-shadow: 0 20px 40px rgba(0,0,0,0.35); }
+    .offers { margin: 1.5rem 0; display: grid; gap: 0.75rem; }
+    .card { border: 1px solid #1f2937; background: #111827; padding: 1rem; border-radius: 12px; display: grid; gap: 0.25rem; }
+    .price { color: #a5f3fc; font-weight: 700; }
+    button { background: #38bdf8; color: #0b1224; border: 0; padding: 0.55rem 0.9rem; border-radius: 10px; cursor: pointer; font-weight: 700; }
+    button:hover { filter: brightness(1.05); }
+    form { border: 1px solid #1f2937; background: #0f172a; padding: 1rem; border-radius: 12px; display: grid; gap: 0.6rem; }
+    label { display: grid; gap: 0.35rem; font-size: 0.95rem; }
+    input, select { padding: 0.55rem 0.6rem; border-radius: 10px; border: 1px solid #1f2937; background: #111827; color: #e5e7eb; }
+    .chosen { margin-top: 1rem; border: 1px dashed #38bdf8; padding: 0.9rem; border-radius: 12px; background: rgba(56,189,248,0.07); }
+  </style>
+</head>
+<body>
+  <main id="app">
+    <header>
+      <h1>Relecloud — Місячні подорожі</h1>
+      <p>Обирайте пропозицію, бронюйте місця та отримуйте підтвердження.</p>
+    </header>
+
+    <figure class="hero">
+      <img :src="heroSrc" alt="Місячна подорож" style="width:100%; display:block;" />
+      <figcaption style="padding:0.75rem 1rem; background:#0b1224; border-top:1px solid #1f2937;">{{ heroCaption }}</figcaption>
+    </figure>
+
+    <section class="offers">
+      <div class="card" v-for="offer in offers" :key="offer.id">
+        <div><strong>{{ offer.title }}</strong></div>
+        <div class="price">{{ offer.price }} ₴</div>
+        <div>{{ offer.description }}</div>
+        <button @click="selectOffer(offer)">Забронювати</button>
+      </div>
+    </section>
+
+    <form @submit.prevent="submitBooking">
+      <label>
+        Обрана пропозиція
+        <select v-model="booking.offerId" required>
+          <option disabled value="">Оберіть</option>
+          <option v-for="offer in offers" :value="offer.id">{{ offer.title }} — {{ offer.price }} ₴</option>
+        </select>
+      </label>
+      <label>
+        Ім'я та прізвище
+        <input v-model="booking.name" required placeholder="Введіть ПІБ" />
+      </label>
+      <label>
+        Кількість місць
+        <input v-model.number="booking.seats" type="number" min="1" max="6" required />
+      </label>
+      <button type="submit">Підтвердити бронювання</button>
+      <p class="message" v-if="message">{{ message }}</p>
+    </form>
+
+    <div class="chosen" v-if="chosenOffer">
+      <h3>Обрана пропозиція</h3>
+      <p><strong>{{ chosenOffer.title }}</strong> — {{ chosenOffer.price }} ₴</p>
+      <p>Місць: {{ booking.seats }} • Пасажир: {{ booking.name || '—' }}</p>
+    </div>
+  </main>
+
+  <script>
+    const { createApp, computed, reactive, ref } = Vue;
+    createApp({
+      setup() {
+        const heroSrc = ref('https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=1200&q=80');
+        const heroCaption = ref('Вигадана компанія Relecloud — подорож до Місяця.');
+        const offers = ref([
+          { id: 'orbiter', title: 'Орбітальна подорож', price: 120000, description: '3 дні на орбіті Місяця, трансфер Earth→Moon→Earth.' },
+          { id: 'landing', title: 'Посадка на Місяць', price: 220000, description: '5 днів, посадка, прогулянка, екскурсія базою.' },
+          { id: 'vip', title: 'VIP-експедиція', price: 350000, description: '7 днів, розширена програма, наукові експерименти.' }
+        ]);
+
+        const booking = reactive({ offerId: '', name: '', seats: 1 });
+        const message = ref('');
+        const chosenOffer = computed(() => offers.value.find(o => o.id === booking.offerId));
+
+        function selectOffer(offer) {
+          booking.offerId = offer.id;
+          message.value = `Обрано: ${offer.title}. Заповніть форму для підтвердження.`;
+        }
+
+        function submitBooking() {
+          if (!booking.offerId || !booking.name) {
+            message.value = 'Будь ласка, заповніть усі поля.';
+            return;
+          }
+          message.value = `Бронювання підтверджено для ${booking.name} на ${booking.seats} місце(ь) — ${chosenOffer.value?.title || ''}`;
+        }
+
+        return { heroSrc, heroCaption, offers, booking, message, chosenOffer, selectOffer, submitBooking };
+      }
+    }).mount('#app');
+  </script>
+</body>
+</html>

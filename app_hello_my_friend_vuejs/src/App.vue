@@ -1,0 +1,16 @@
+﻿<template>
+  <h1>Привіт, мій друже!</h1>
+</template>
+
+<script setup>
+</script>
+
+<style>
+@import url("https://fonts.googleapis.com/css2?family=Roboto+Mono&display=swap");
+h1 {
+  text-align: center;
+  font-family: "Roboto Mono", monospace;
+  font-size: 16pt;
+  margin-top: 2rem;
+}
+</style>
